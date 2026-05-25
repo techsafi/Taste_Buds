@@ -1,0 +1,50 @@
+# Taste Buds CMS - .htaccess Configuration
+# Security and URL Rewriting
+
+# Disable directory listing
+Options -Indexes
+
+# Enable Rewrite Engine
+RewriteEngine On
+
+# Set base directory
+RewriteBase /Taste_Buds/
+
+# Route all requests through index.php for routing
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php?url=$1 [QSA,L]
+
+# Deny access to sensitive files
+<FilesMatch "(database\.php|\.env|composer\.json|config/)">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Set proper MIME types
+AddType application/json .json
+AddType application/javascript .js
+
+# Security Headers
+<IfModule mod_headers.c>
+    # Prevent clickjacking
+    Header always set X-Frame-Options "SAMEORIGIN"
+    
+    # Prevent MIME sniffing
+    Header always set X-Content-Type-Options "nosniff"
+    
+    # Enable XSS protection
+    Header always set X-XSS-Protection "1; mode=block"
+    
+    # Referrer Policy
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Disable access to PHP files in specific directories
+<Directory /Taste_Buds/config>
+    Deny from all
+</Directory>
+
+<Directory /Taste_Buds/database>
+    Deny from all
+</Directory>
